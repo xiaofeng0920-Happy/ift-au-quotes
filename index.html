@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="IF/TL/AU 三腿期货实时行情，每 10 分钟自动更新">
-<meta property="og:title" content="IF / TL / AU 实时行情">
-<meta property="og:description" content="沪深300股指 · 30年期国债 · 黄金期货，每 10 分钟自动更新">
-<title>IF / TL / AU 实时行情</title>
+<meta name="description" content="IF/TL/AU/LH 期货实时行情，每 10 分钟自动更新">
+<meta property="og:title" content="IF / TL / AU / LH 实时行情">
+<meta property="og:description" content="沪深300股指 · 30年期国债 · 黄金 · 生猪期货，每 10 分钟自动更新">
+<title>IF / TL / AU / LH 实时行情</title>
 <style>
   :root{
     --bg:#eef1f6;--bg2:#e4e9f2;--card:#fff;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0;
@@ -34,7 +34,7 @@
   .pill.closed{background:#eef2f7;color:#475569}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
   .clock{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px}
-  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .card{background:var(--card);border:1px solid rgba(15,23,42,.05);border-radius:18px;padding:20px 20px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
   .card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:#cbd5e1}
   .card.up::before{background:linear-gradient(90deg,#fb7185,#e11d48)}
@@ -102,6 +102,9 @@
   .pf-gate input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:8px;outline:none}
   .pf-gate button{border:1px solid var(--line);background:#0f172a;color:#fff;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:650;cursor:pointer}
   .pf-gate-err{color:#b91c1c;font-size:12px;margin-top:8px;min-height:16px}
+  @media (max-width:1150px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   @media (max-width:860px){
     .grid{grid-template-columns:1fr}.wrap{padding:22px 14px 32px}h1{font-size:26px}.card{padding:18px 18px 14px}
     .status-box{flex-direction:row;align-items:center;gap:12px;width:100%}
@@ -122,8 +125,8 @@
   <header class="top">
     <div>
       <div class="eyebrow">FUTURES · LIVE MONITOR</div>
-      <h1>IF · TL · AU <span>实时行情</span></h1>
-      <p class="sub">沪深300股指期货 · 30年期国债期货 · 黄金期货</p>
+      <h1>IF · TL · AU · LH <span>实时行情</span></h1>
+      <p class="sub">沪深300股指期货 · 30年期国债期货 · 黄金期货 · 生猪期货</p>
     </div>
     <div class="status-box">
       <span class="pill" id="statusPill"><i></i><span id="statusText">加载中</span></span>
@@ -173,8 +176,9 @@
   var REFRESH_MS = 10 * 60 * 1000;
   var LEGS = [
     {key:"IF", symbol:"IF2612", name:"沪深300股指期货", exchange:"中金所", unit:"点", dec:1},
-    {key:"TL", symbol:"TL2612", name:"30年期国债期货", exchange:"中金所", unit:"元", dec:3},
-    {key:"AU", symbol:"AU2612", name:"黄金期货", exchange:"上期所", unit:"元/克", dec:2}
+    {key:"TL", symbol:"TL2703", name:"30年期国债期货", exchange:"中金所", unit:"元", dec:3},
+    {key:"AU", symbol:"AU2702", name:"黄金期货", exchange:"上期所", unit:"元/克", dec:2},
+    {key:"LH", symbol:"LH2703", name:"生猪期货", exchange:"大商所", unit:"元/吨", dec:0}
   ];
   var grid = document.getElementById("grid");
   var notice = document.getElementById("notice");
@@ -185,7 +189,7 @@
   var statusText = document.getElementById("statusText");
   var btn = document.getElementById("refreshBtn");
   var nextAt = 0, loading = false;
-  var PF_ENC = {"v":1,"salt":"4L+AQEjwwDY10IGeBYKj0g==","iv":"YmP8j+6pPku9IRGd","ct":"qXAEwBM9Liqy0wpZ1ePk8z3eMgnE7nOvipEvyC2pVvQxWVZitKRBPkJp5It+Au2yVta/8inDr7H8S/bezE8bPlv1+vKY4B3DhDgOmVAUWgogFoKMJbBi/Pk5zc6N/PfrOQnqPo/nsfJHQ21n3CuKrJapmmxWdiH79yRBSKARdotiE0VcGS3lcE8pRvgKN/8mEvBLkca2BchKBCcNoTY9zzIJtLRrRgwT7C9zTnfHaKIn/0Z/0v9EWbpPiPFmEFJSaRATg3Cm6kSC4wdOqB5ib1Bg20iI1MhPRAtRi6g+5Zfp2N5fVJ0PZNZ7+oB1Q7HDn8n6TzfvjlWnsJydWAWI2TBtg6QCoQYGxpjcOKzjpx51My9bC9pQnVxDcluAASjQ2OvLqmsr7WvpDTl/IHDG+AzFFlzCnzfC+Nq1c2MLTa4QSVwCVFD34UQ9XbhYC4tPZ+44atj2lc1MNuBdD09tJHiraVvnxvq6Nke9qn6NIK5LA8EBaXmaRlvp7QE/OSi9zkI6euAHV0t4aZhbBGFpUWwY05H6QRjMnMvQI5lAoRq9QCJS4ZIG966NVqGJdd+niwm2w6TXr/IRuoVHwurfL42+WIThRejInhkV0MVGYtENWkVlw+HDhv24cnx9gAeKZC6ZkShqnruVBRegA1GTm10x5Uzzm4vxRjDa3+Zh/mRjRWg1Wxn37I9woKEPHX5vRl6J9hfdnrOOB3tDpFEZDYC1menTuWZQ8GT12sHBw/2lPS/oSNiyUfJCebEyb+7Kj7MHp+FpsbfubA04JZ3gcMlL2s0O3ucDTWO4i/Of"};
+  var PF_ENC = {"v":1,"salt":"9hTqHCwLVyxNoZJ8WUrQQA==","iv":"qFMR/vIu3MyzCD/l","ct":"MFB1LLq3OYJF7HLrrlw1lCoyVMW0QzaQ2iYY6tjATq0C0GNchiKDEtYTDHD2TGeHOdEDFGha8JmnNrFoI0RG6I6XYqFeM0LaxU34yYLXKF2Q724+0Ly9EuhHvhDGbzLMXA1lXWMrxOPQ1M2G56NbqgU3cJhI8IgKllddJUO0Jm7WvAWe1Qd3TzgaZPxv2ItzbRjF1t0GkVweEQ2sG4llVPCPMENOTEZSlSshKwzDs+CNz7yHfqX5l2wJjNaNTlzDdOqTRZ/z23XdzYQKRwGkmOH8b4+4bGu6+KLIkYhVoU4UGYCbG3L4OCWJ7vCLMhnreXo1QKYW0YWL4KoTv2fv9Stj5ajSeJED8dG2mE9mXUFTXgvg8cfo4oN2YirpxSYEUG5G336m2MC2NLkJ2nIv0omEoYWB3Bl0SBd+BPr7bIsMeZla6mcRfwN7aIDj8w6iawlDom16x+thbE0Lz2JWTw8zeN8HTbX1qVCZ73m18vPH3wLloYXBxtH8ikyjE5y6ClLoZDpiVkbHoa8J+JD1/I2nFvoRRPJGtH8P3RySq7sIbCNqYLI0iakkZaer6aoPtJ5qvrIPeEnTc0THyKgCcZQMY8J1oBp/9KKcYO2weLyYHDpocYjXhE7+wTytrm9UoMz+VEje1gs62QYsci6M/e2KLUsY9uDRlFhlFIxQxyXvi7rMmYdnqbjLFXc+JpOnb9jJmWtxlBNKscgZ2orpunDQTRPNKvSiG1UWcENIGjX8KNN5HKXpOCR0IDnTSaiOfLgVm5qsW1phQfyutHXzvl+JU/ila7atPAgLDhCUfj/iTHRU+/C0zFHCf+pyfC10hP/9o/4hU/BGyZfd7fLNTLdxsGhkHFif8oMjSgJ6K6sJwSTKe70nRGkQltSH6fkJuIQN9/3/MlHv/+rtG8JGocghaHdwLow1cne9YrhzcxhU1knjpaymXKExIg=="};
   var pfSection = document.getElementById("pfSection");
   var pfGate = document.getElementById("pfGate");
   var pfSummary = document.getElementById("pfSummary");
@@ -277,7 +281,7 @@
       equity: equity, floating_pnl: total, margin: marginTotal,
       available: equity - marginTotal, risk_pct: riskRatio != null ? riskRatio * 100 : null,
       signal: signal, positions: positions,
-      note: "卖出信号：单腿保证金亏损≤-10%止损、≥+20%止盈；风险度≥80%减仓；跌破20日线提示趋势转弱。当前三腿均持多，买入信号仅在空仓且站上20日线时提示。"
+      note: "卖出信号：单腿保证金亏损≤-10%止损、≥+20%止盈；风险度≥80%减仓；跌破20日线提示趋势转弱。当前持仓均为多头，买入信号仅在空仓且站上20日线时提示。"
     };
   }
   function stat(label, value, cls){
@@ -301,7 +305,7 @@
     var head = '<thead><tr><th>品种</th><th>方向/手数</th><th>开仓均价</th><th>现价</th><th>浮动盈亏</th><th>盈亏/保证金</th><th>保证金占比</th><th>趋势</th><th>操作信号</th></tr></thead><tbody>';
     var rows = d.positions.map(function(p){
       var pc = p.pnl > 0 ? "pos" : (p.pnl < 0 ? "neg" : "");
-      var dec = p.key === "IF" ? 1 : (p.key === "TL" ? 3 : 2);
+      var dec = p.key === "IF" ? 1 : (p.key === "TL" ? 3 : (p.key === "LH" ? 0 : 2));
       return '<tr>' +
         '<td data-label="品种"><b>' + p.key + '</b> <span class="muted">' + (p.name || "") + '</span></td>' +
         '<td data-label="方向/手数">多 ' + p.qty + ' 手</td>' +
